@@ -101,6 +101,7 @@ struct Studio: View {
                 Text("Cat Cursor").font(.system(size: 17, weight: .bold))
                 Spacer()
                 looks; languages
+                SoundButton(model: model)
                 Toggle(isOn: $model.enabled) { Text(L(model.enabled ? "state.on" : "state.off")).font(.system(size: 13, weight: .semibold)) }.toggleStyle(PlayToggle(look: model.look, style: model.current, plain: true))
                     .accessibilityLabel("Cat cursor")
             }.padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 6)
@@ -135,12 +136,24 @@ struct Studio: View {
     /// Which way the settings look and move.
     private var looks: some View {
         HStack(spacing: 2) {
-            ForEach(Look.allCases) { k in
-                Button { withAnimation(.easeOut(duration: 0.15)) { model.look = k } } label: {
-                    Group { if k == .yarn { Ball(side: 22) } else { BitView(part: .ears, f: 0.8, style: model.current, side: 24) } }.frame(width: 36, height: 28).background(Capsule().fill(model.look == k ? .white : .clear).shadow(color: .black.opacity(model.look == k ? 0.2 : 0), radius: 1.5, y: 0.5)).contentShape(Capsule())
-                }.buttonStyle(.plain).help(L("look.title") + ": " + L("look.\(k.rawValue)")).accessibilityLabel(L("look.title") + ": " + L("look.\(k.rawValue)")).accessibilityAddTraits(model.look == k ? .isSelected : [])
-            }
+            ForEach(Look.allCases) { k in lookButton(k) }
         }.padding(2).background(Capsule().fill(.black.opacity(0.08)))
+    }
+
+    private func lookButton(_ k: Look) -> some View {
+        let selected = model.look == k
+        let title = L("look.title") + ": " + L("look.\(k.rawValue)")
+        return Button { withAnimation(.easeOut(duration: 0.15)) { model.look = k } } label: {
+            lookIcon(k).frame(width: 36, height: 28)
+                .background(Capsule().fill(selected ? Color.white : Color.clear))
+                .shadow(color: Color.black.opacity(selected ? 0.2 : 0), radius: 1.5, y: 0.5)
+                .contentShape(Capsule())
+        }.buttonStyle(.plain).help(title).accessibilityLabel(title)
+            .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+    @ViewBuilder private func lookIcon(_ k: Look) -> some View {
+        if k == .yarn { Ball(side: 22) }
+        else { BitView(part: .ears, f: 0.8, style: model.current, side: 24) }
     }
 
     /// The cat says hello in the language it speaks. People who can't read the current one still find it by its name.

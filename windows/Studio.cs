@@ -58,7 +58,7 @@ sealed class Studio : Window
     readonly Image stage = new Image { Stretch = Stretch.Fill }, badge = new Image { Width = 36, Height = 36, VerticalAlignment = VerticalAlignment.Center };
     readonly StackPanel side = new StackPanel { Margin = new Thickness(14) }, gallery = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(20, 0, 20, 14) };
     readonly ScrollViewer shelf = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled }, panel = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-    readonly PlaySwitch power; readonly Button bone, delete; readonly Button[] tabs = new Button[Tabs.Length]; readonly Border card; readonly Popup talk = new Popup { StaysOpen = false, AllowsTransparency = true, PopupAnimation = PopupAnimation.Fade, Placement = PlacementMode.Bottom }; DateTime hushed; readonly List<Button> looks = new List<Button>();
+    readonly PlaySwitch power; readonly Button bone, delete; Button soundButton; readonly Button[] tabs = new Button[Tabs.Length]; readonly Border card; readonly Popup talk = new Popup { StaysOpen = false, AllowsTransparency = true, PopupAnimation = PopupAnimation.Fade, Placement = PlacementMode.Bottom }; DateTime hushed; readonly List<Button> looks = new List<Button>();
     static readonly string[,] Names = { { "edit.coat", "coat" }, { "edit.face", "pupilSize" }, { "edit.shape", "ears" }, { "edit.extras", "extras" }, { "edit.sticker", "edge" }, { "tab.cursor", "size" } }; static readonly int[] Tabs = { 0, 1, 2, 3, 4, 5 };
     readonly Dictionary<Act, Button> moves = new Dictionary<Act, Button>();
     WriteableBitmap frame; Surface canvas; TimeSpan last; string shown = "", listed = "", form = ""; Button globe; readonly DispatcherTimer sign = new DispatcherTimer { Interval = TimeSpan.FromSeconds(0.3) }; readonly TextBlock turn; readonly List<Button> pills = new List<Button>(); readonly List<Action> words = new List<Action>();
@@ -71,6 +71,10 @@ sealed class Studio : Window
         power = new PlaySwitch(model, "", true) { VerticalAlignment = VerticalAlignment.Center }; power.Words.FontSize = 13; AutomationProperties.SetName(power, "Cat cursor");
         power.Click += (o, e) => model.Toggle(power.IsChecked == true);
         var head = new DockPanel { Margin = new Thickness(20, 14, 20, 6) }; DockPanel.SetDock(power, Dock.Right); head.Children.Add(power);
+        soundButton = Pill("", () => model.SetSounds(!model.set.sounds));
+        soundButton.VerticalAlignment = VerticalAlignment.Center;
+        soundButton.Margin = new Thickness(0, 0, 12, 0);
+        DockPanel.SetDock(soundButton, Dock.Right); head.Children.Add(soundButton);
         globe = Bare(null, Globe); globe.VerticalAlignment = VerticalAlignment.Center; globe.Margin = new Thickness(0, 0, 18, 0); DockPanel.SetDock(globe, Dock.Right); head.Children.Add(globe); talk.PlacementTarget = globe; talk.Closed += (o, e) => { talk.Child = null; hushed = DateTime.UtcNow; };
         var pair = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(2) };
         foreach (var k in new[] { "yarn", "parts" })
@@ -219,6 +223,10 @@ sealed class Studio : Window
 
     void Refresh()
     {
+        soundButton.Content = L(model.set.sounds ? "sound.on" : "sound.off");
+        soundButton.ToolTip = L(model.set.sounds ? "sound.mute" : "sound.unmute");
+        AutomationProperties.SetName(soundButton, (string)soundButton.ToolTip);
+        AutomationProperties.SetItemStatus(soundButton, (string)soundButton.Content);
         var s = model.Current; power.IsChecked = model.set.enabled; power.Words.Text = L(model.set.enabled ? "state.on" : "state.off"); power.Redraw();
         foreach (var b in looks) { bool on = (string)b.Tag == "yarn" == Toy.Yarn(model); var f = (Border)b.Content; f.Background = on ? Brushes.White : Brushes.Transparent; f.Child.InvalidateVisual(); AutomationProperties.SetName(b, L("look.title") + ": " + L("look." + b.Tag)); AutomationProperties.SetItemStatus(b, on ? L("state.on") : ""); }
         delete.Visibility = s.IsBuiltin ? Visibility.Collapsed : Visibility.Visible; bone.IsEnabled = s.animal != Animal.picture;
@@ -377,8 +385,8 @@ sealed class Studio : Window
         Check(L("cursor.hideArrow"), () => c.hidePointer, v => { c.hidePointer = v; dot.IsEnabled = v; model.SaveSoon(); });
         dot = Check(L("cursor.dot"), () => c.showDot, v => { c.showDot = v; model.SaveSoon(); }); dot.IsEnabled = c.hidePointer;
         Check(L("cursor.typing"), () => c.hideTyping, v => { c.hideTyping = v; model.SaveSoon(); }); Check(L("cursor.naps"), () => c.naps, v => { c.naps = v; model.SaveSoon(); }); Line();
-        Check(L("cursor.sounds"), () => c.sounds, v => { c.sounds = v; vol.IsEnabled = v; model.SaveSoon(); model.Sound(Act.meow); });
-        vol = Level(L("cursor.volume"), "volume", 0.05, 1, () => c.soundVolume, v => { c.soundVolume = v; model.Sound(Act.meow); }); vol.IsEnabled = c.sounds; Line();
+        Check(L("cursor.sounds"), () => c.sounds, v => { model.SetSounds(v); vol.IsEnabled = v; });
+        vol = Level(L("cursor.volume"), "volume", 0.05, 1, () => c.soundVolume, v => { c.soundVolume = v; model.Sound(Act.meow); }); vol.IsEnabled = c.sounds; updates.Add(s => vol.IsEnabled = c.sounds); Line();
         Check(L("cursor.login"), () => model.AtLogin, v => { try { model.AtLogin = v; } catch (Exception e) when (e is UnauthorizedAccessException || e is System.Security.SecurityException) { System.Windows.MessageBox.Show(this, L("cursor.loginRefused", "reason", e.Message), "Cat Cursor"); } Fill(); }); Line();
         Head(L("cursor.reactsTitle"));
         Note(string.Join("\n", new[] { "click", "drag", "scroll", "volume", "gentle", "hard", "opening", "alone" }.Select(k => L("reacts." + k))));

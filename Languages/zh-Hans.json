@@ -191,6 +191,10 @@
     "word.brrr": "好冷！",
     "word.boom": "轰！",
     "word.poof": "噗！",
-    "word.tada": "当当！"
+    "word.tada": "当当！",
+    "sound.on": "声音开启",
+    "sound.off": "已静音",
+    "sound.mute": "静音猫咪音效",
+    "sound.unmute": "开启猫咪音效"
   }
 }

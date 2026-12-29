@@ -191,6 +191,10 @@
     "word.brrr": "BRRR !",
     "word.boom": "BOUM !",
     "word.poof": "POUF !",
-    "word.tada": "TA-DAM !"
+    "word.tada": "TA-DAM !",
+    "sound.on": "Son activé",
+    "sound.off": "Muet",
+    "sound.mute": "Couper les sons du chat",
+    "sound.unmute": "Activer les sons du chat"
   }
 }

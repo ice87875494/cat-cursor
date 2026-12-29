@@ -191,6 +191,10 @@
     "word.brrr": "ブルブル！",
     "word.boom": "ドーン！",
     "word.poof": "ドロン！",
-    "word.tada": "ジャーン！"
+    "word.tada": "ジャーン！",
+    "sound.on": "サウンドオン",
+    "sound.off": "ミュート中",
+    "sound.mute": "猫の音をミュート",
+    "sound.unmute": "猫の音をオン"
   }
 }

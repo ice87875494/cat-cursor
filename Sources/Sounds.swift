@@ -22,6 +22,9 @@ final class Sounds {
         guard let n = Self.name(a, animal) else { return }
         queue.async { _ = self.start(n, Float(volume)) }
     }
+    func stopAll() {
+        queue.async { for list in self.players.values { for player in list { player.stop(); player.currentTime = 0 } } }
+    }
     /// For the tests: loads and plays every sound silently, and returns the ones that failed.
     func broken() -> [String] { queue.sync { Self.names.filter { !start($0, 0) } } }
 

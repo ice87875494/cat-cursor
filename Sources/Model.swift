@@ -15,7 +15,7 @@ final class Model: ObservableObject {
     @Published var showDot: Bool { didSet { d.set(showDot, forKey: "showDot") } }
     @Published var hideTyping: Bool { didSet { d.set(hideTyping, forKey: "hideTyping") } }
     @Published var naps: Bool { didSet { d.set(naps, forKey: "naps") } }
-    @Published var sounds: Bool { didSet { d.set(sounds, forKey: "sounds") } }
+    @Published var sounds: Bool { didSet { d.set(sounds, forKey: "sounds"); if !sounds { Sounds.shared.stopAll() } } }
     @Published var soundVolume: Double { didSet { d.set(soundVolume, forKey: "soundVolume") } }
     @Published var language: String { didSet { d.set(language, forKey: "language"); Lang.use(language); onLanguage?() } }     // "" follows the computer
     @Published var look: Look { didSet { d.set(look.rawValue, forKey: "look"); Look.now = look; onLook?() } }

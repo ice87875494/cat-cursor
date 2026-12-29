@@ -198,6 +198,10 @@
     "word.brrr": "BRRR!",
     "word.boom": "BOOM!",
     "word.poof": "POOF!",
-    "word.tada": "TA-DA!"
+    "word.tada": "TA-DA!",
+    "sound.on": "Sound on",
+    "sound.off": "Muted",
+    "sound.mute": "Mute cat sounds",
+    "sound.unmute": "Unmute cat sounds"
   }
 }

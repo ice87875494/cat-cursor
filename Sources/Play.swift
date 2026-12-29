@@ -284,6 +284,7 @@ struct CatMenu: View {
         VStack(spacing: 0) {
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 5) {
+                    SoundButton(model: model)
                     Text(s.title).font(.system(size: 19, weight: .bold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.7)
                     Toggle(isOn: $model.enabled) { Text(L(model.enabled ? "state.on" : "state.off")).font(.system(size: 13, weight: .semibold)) }.toggleStyle(PlayToggle(look: look, style: s, plain: true))
                         .padding(.leading, 11).padding(.trailing, 6).frame(height: 36).background(Capsule().fill(.white)).foregroundStyle(.black).accessibilityLabel("Cat Cursor").help("⌃⌥⌘C")
@@ -347,4 +348,18 @@ final class MenuPanel: NSPanel {
     }
     override func cancelOperation(_ sender: Any?) { close() }
     override func close() { guard gone != nil else { return }; eyes.forEach(NSEvent.removeMonitor); eyes = []; super.close(); let g = gone; gone = nil; g?() }
+}
+
+/// Always-visible, silent control shared by the studio and menu bar.
+struct SoundButton: View {
+    @ObservedObject var model: Model
+    var body: some View {
+        Button { model.sounds.toggle() } label: {
+            Label(L(model.sounds ? "sound.on" : "sound.off"), systemImage: model.sounds ? "speaker.wave.2.fill" : "speaker.slash.fill")
+        }
+        .buttonStyle(Pill(look: model.look, on: !model.sounds))
+        .help(L(model.sounds ? "sound.mute" : "sound.unmute"))
+        .accessibilityLabel(L(model.sounds ? "sound.mute" : "sound.unmute"))
+        .accessibilityValue(L(model.sounds ? "sound.on" : "sound.off"))
+    }
 }

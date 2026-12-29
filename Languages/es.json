@@ -191,6 +191,10 @@
     "word.brrr": "¡BRRR!",
     "word.boom": "¡BUM!",
     "word.poof": "¡PUF!",
-    "word.tada": "¡TACHÁN!"
+    "word.tada": "¡TACHÁN!",
+    "sound.on": "Sonido activo",
+    "sound.off": "Silenciado",
+    "sound.mute": "Silenciar sonidos del gato",
+    "sound.unmute": "Activar sonidos del gato"
   }
 }
